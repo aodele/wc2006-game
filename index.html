@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026美加墨世界杯 - 全民竞猜赢积分</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .team-flag {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #e5e7eb;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+        .modal {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .hidden-modal {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .visible-modal {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-futbol text-2xl mr-3 animate-bounce"></i>
+                    <span class="font-bold text-xl tracking-wider">鲁西北执行哪里去--澳德乐</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white/20 px-3 py-1 rounded-full flex items-center backdrop-blur-sm">
+                        <i class="fa-solid fa-star text-yellow-300 mr-2"></i>
+                        <span id="user-points" class="font-bold">0</span>
+                        <span class="ml-1 text-xs">积分</span>
+                    </div>
+                    <button onclick="toggleLeaderboard()" class="hover:bg-white/20 p-2 rounded-full transition">
+                        <i class="fa-solid fa-trophy"></i>
+                    </button>
+                    <button onclick="toggleRules()" class="hover:bg-white/20 p-2 rounded-full transition">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="relative bg-blue-900 h-48 overflow-hidden">
+        <img src="https://pica.zhimg.com/v2-fcd9212533e800f0d81c5cbca5a214fc_r.jpg" alt="Stadium atmosphere with fans cheering" class="w-full h-full object-cover opacity-40">
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-white">
+            <h1 class="text-3xl md:text-5xl font-bold mb-2 drop-shadow-md">2026 美加墨世界杯</h1>
+            <p class="text-blue-200 text-lg">预测赛果，赢取荣耀与积分</p>
+            <div class="mt-4 flex space-x-2 text-sm font-mono bg-black/30 px-4 py-2 rounded-lg backdrop-blur-md">
+                <span id="countdown">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Filter Tabs -->
+        <div class="flex space-x-2 mb-6 overflow-x-auto pb-2">
+            <button onclick="filterMatches('all')" class="filter-btn active bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-md transition whitespace-nowrap">全部赛事</button>
+            <button onclick="filterMatches('group')" class="filter-btn bg-white text-gray-600 hover:bg-gray-100 px-4 py-2 rounded-full text-sm font-medium shadow-sm transition whitespace-nowrap">小组赛</button>
+            <button onclick="filterMatches('knockout')" class="filter-btn bg-white text-gray-600 hover:bg-gray-100 px-4 py-2 rounded-full text-sm font-medium shadow-sm transition whitespace-nowrap">淘汰赛</button>
+            <button onclick="filterMatches('finished')" class="filter-btn bg-white text-gray-600 hover:bg-gray-100 px-4 py-2 rounded-full text-sm font-medium shadow-sm transition whitespace-nowrap">已结束</button>
+        </div>
+
+        <!-- Matches Grid -->
+        <div id="matches-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Match cards will be injected here by JS -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>&copy; 2026 WC Predictor Game. All rights reserved.</p>
+            <p class="mt-2">Data is simulated for demonstration purposes.</p>
+        </div>
+    </footer>
+
+    <!-- Prediction Modal -->
+    <div id="prediction-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-modal modal bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden transform transition-all scale-100">
+            <div class="bg-blue-600 p-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg">预测比赛结果</h3>
+                <button onclick="closeModal()" class="hover:bg-blue-700 p-1 rounded"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="text-center w-1/3">
+                        <img id="modal-team-a-img" src="" alt="Team A Flag" class="team-flag mx-auto mb-2 w-16 h-16">
+                        <h4 id="modal-team-a-name" class="font-bold text-gray-800">Team A</h4>
+                    </div>
+                    <div class="text-center w-1/3">
+                        <span class="text-gray-400 text-sm">VS</span>
+                        <div class="text-xs text-gray-500 mt-1" id="modal-match-time">12 Jun 2026</div>
+                    </div>
+                    <div class="text-center w-1/3">
+                        <img id="modal-team-b-img" src="" alt="Team B Flag" class="team-flag mx-auto mb-2 w-16 h-16">
+                        <h4 id="modal-team-b-name" class="font-bold text-gray-800">Team B</h4>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">选择胜者 (含平局)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="selectWinner('A')" id="btn-win-a" class="pred-btn border-2 border-gray-200 rounded-lg py-2 hover:border-blue-500 hover:bg-blue-50 transition text-sm font-medium">
+                                <span id="btn-text-a">Home Win</span>
+                            </button>
+                            <button onclick="selectWinner('Draw')" id="btn-win-draw" class="pred-btn border-2 border-gray-200 rounded-lg py-2 hover:border-blue-500 hover:bg-blue-50 transition text-sm font-medium">
+                                Draw
+                            </button>
+                            <button onclick="selectWinner('B')" id="btn-win-b" class="pred-btn border-2 border-gray-200 rounded-lg py-2 hover:border-blue-500 hover:bg-blue-50 transition text-sm font-medium">
+                                <span id="btn-text-b">Away Win</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">预测比分 (可选，加分项)</label>
+                        <div class="flex items-center justify-center space-x-2">
+                            <input type="number" id="score-a" min="0" max="20" value="0" class="w-16 text-center border-2 border-gray-300 rounded-lg py-2 focus:border-blue-500 focus:outline-none">
+                            <span class="text-xl font-bold text-gray-400">-</span>
+                            <input type="number" id="score-b" min="0" max="20" value="0" class="w-16 text-center border-2 border-gray-300 rounded-lg py-2 focus:border-blue-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <button onclick="submitPrediction()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow-lg hover:bg-blue-700 hover:shadow-xl transition transform active:scale-95">
+                        提交预测 (+10 积分潜力)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboard-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-modal modal bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+            <div class="bg-yellow-500 p-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-trophy mr-2"></i>排行榜</h3>
+                <button onclick="toggleLeaderboard()" class="hover:bg-yellow-600 p-1 rounded"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-0">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                        <tr>
+                            <th class="px-4 py-3">排名</th>
+                            <th class="px-4 py-3">用户</th>
+                            <th class="px-4 py-3 text-right">积分</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body" class="divide-y divide-gray-100">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-modal modal bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+            <div class="bg-gray-800 p-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg">游戏规则</h3>
+                <button onclick="toggleRules()" class="hover:bg-gray-700 p-1 rounded"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-gray-600">
+                <div class="flex items-start">
+                    <div class="bg-green-100 text-green-600 p-2 rounded-lg mr-3"><i class="fa-solid fa-check"></i></div>
+                    <div>
+                        <h4 class="font-bold text-gray-800">猜对胜负</h4>
+                        <p>预测正确胜平负结果，获得 <span class="font-bold text-blue-600">10 积分</span>。</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="bg-purple-100 text-purple-600 p-2 rounded-lg mr-3"><i class="fa-solid fa-bullseye"></i></div>
+                    <div>
+                        <h4 class="font-bold text-gray-800">猜对比分</h4>
+                        <p>在猜对胜负的基础上，如果比分也完全一致，额外获得 <span class="font-bold text-blue-600">20 积分</span>。</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="bg-red-100 text-red-600 p-2 rounded-lg mr-3"><i class="fa-solid fa-clock"></i></div>
+                    <div>
+                        <h4 class="font-bold text-gray-800">截止时间</h4>
+                        <p>必须在比赛开始前提交预测。比赛开始后无法修改。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center">
+        <i id="toast-icon" class="fa-solid fa-check-circle text-green-400 mr-3"></i>
+        <span id="toast-message">Operation successful</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
